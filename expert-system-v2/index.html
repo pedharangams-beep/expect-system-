@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediSys — Expert System with Uncertainty</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,700;0,900;1,300;1,700&family=DM+Mono:wght@300;400;500&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════════ */
+:root {
+  --ink:       #0d0f14;
+  --ink-soft:  #1a1d26;
+  --ink-mid:   #252a38;
+  --border:    #2d3347;
+  --muted:     #5a6480;
+  --text:      #dce3f5;
+  --text-dim:  #8892b0;
+  --cream:     #f0ead6;
+  --gold:      #d4a853;
+  --gold-glow: rgba(212,168,83,0.15);
+  --teal:      #2dd4bf;
+  --teal-glow: rgba(45,212,191,0.12);
+  --rose:      #fb7185;
+  --rose-glow: rgba(251,113,133,0.12);
+  --violet:    #a78bfa;
+  --green:     #34d399;
+  --mono: 'DM Mono', monospace;
+  --display: 'Fraunces', serif;
+  --body: 'Cabinet Grotesk', sans-serif;
+  --r: 12px;
+  --r-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated grain overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -200%;
+  width: 400%;
+  height: 400%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 1000;
+  animation: grain 0.5s steps(1) infinite;
+}
+
+@keyframes grain {
+  0%,100%{transform:translate(0,0)}
+  10%{transform:translate(-2%,-3%)}
+  20%{transform:translate(3%,1%)}
+  30%{transform:translate(-1%,4%)}
+  40%{transform:translate(2%,-2%)}
+  50%{transform:translate(-3%,2%)}
+  60%{transform:translate(1%,-1%)}
+  70%{transform:translate(-2%,3%)}
+  80%{transform:translate(3%,-2%)}
+  90%{transform:translate(-1%,1%)}
+}
+
+/* ═══════════════════════════════════════════
+   HERO / NAV
+═══════════════════════════════════════════ */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(13,15,20,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.nav-logo {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--cream);
+  letter-spacing: -0.03em;
+}
+
+.nav-logo em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.nav-tag {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 6px;
+}
+
+.nav-link {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  background: none;
+}
+
+.nav-link:hover { color: var(--teal); border-color: var(--border); }
+.nav-link.active { color: var(--teal); border-color: rgba(45,212,191,0.3); background: var(--teal-glow); }
+
+/* ═══════════════════════════════════════════
+   HERO SECTION
+═══════════════════════════════════════════ */
+.hero {
+  position: relative;
+  padding: 80px 40px 60px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 50%, rgba(212,168,83,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 90% 20%, rgba(45,212,191,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 100%, rgba(167,139,250,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Animated orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.12;
+  pointer-events: none;
+  animation: float 8s ease-in-out infinite;
+}
+
+.orb-1 { width: 300px; height: 300px; background: var(--gold); top: -100px; left: -60px; animation-delay: 0s; }
+.orb-2 { width: 200px; height: 200px; background: var(--teal); top: 20px; right: 10%; animation-delay: -3s; }
+.orb-3 { width: 250px; height: 250px; background: var(--violet); bottom: -80px; right: 30%; animation-delay: -5s; }
+
+@keyframes float {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-20px) scale(1.05); }
+}
+
+.hero-content {
+  position: relative;
+  max-width: 800px;
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.hero-title {
+  font-family: var(--display);
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  color: var(--cream);
+  margin-bottom: 24px;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--gold);
+  font-weight: 300;
+}
+
+.hero-title .line2 {
+  color: var(--text-dim);
+  font-weight: 300;
+  font-style: italic;
+}
+
+.hero-desc {
+  font-size: 1.05rem;
+  color: var(--text-dim);
+  max-width: 540px;
+  margin-bottom: 36px;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-primary {
+  background: var(--gold);
+  color: var(--ink);
+  border: none;
+  padding: 14px 28px;
+  border-radius: var(--r-sm);
+  font-family: var(--body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary:hover { background: #e6b85c; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(212,168,83,0.3); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  padding: 13px 24px;
+  border-radius: var(--r-sm);
+  font-family: var(--body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.stat { display: flex; flex-direction: column; gap: 4px; }
+
+.stat-num {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--cream);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ═══════════════════════════════════════════
+   PAGE SECTIONS
+═══════════════════════════════════════════ */
+.page-section {
+  display: none;
+  padding: 48px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  animation: fadeUp 0.4s ease both;
+}
+
+.page-section.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section-title {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--cream);
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+
+.section-subtitle {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 32px;
+  font-family: var(--mono);
+}
+
+/* ═══════════════════════════════════════════
+   DIAGNOSIS TOOL
+═══════════════════════════════════════════ */
+.diag-layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 960px) { .diag-layout { grid-template-columns: 1fr; } }
+
+/* Card base */
+.card {
+  background: var(--ink-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.card-top {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-top-icon {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.icon-gold { background: var(--gold-glow); color: var(--gold); }
+.icon-teal { background: var(--teal-glow); color: var(--teal); }
+.icon-rose { background: var(--rose-glow); color: var(--rose); }
+.icon-violet { background: rgba(167,139,250,0.12); color: var(--violet); }
+.icon-green { background: rgba(52,211,153,0.12); color: var(--green); }
+
+.card-top-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.card-top-sub {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.card-body { padding: 20px; }
+
+/* Symptom grid */
+.symptom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.sym-chip {
+  background: var(--ink-mid);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.sym-chip:hover {
+  border-color: rgba(212,168,83,0.4);
+  background: rgba(212,168,83,0.05);
+}
+
+.sym-chip.active {
+  border-color: var(--gold);
+  background: var(--gold-glow);
+}
+
+.sym-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: capitalize;
+  margin-bottom: 8px;
+}
+
+.sym-slider-wrap { display: none; }
+.sym-chip.active .sym-slider-wrap { display: block; }
+
+.cf-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(to right, var(--gold) 0%, var(--gold) var(--val,70%), var(--border) var(--val,70%));
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.cf-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px; height: 13px;
+  background: var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(212,168,83,0.5);
+  cursor: pointer;
+}
+
+.cf-readout {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.cf-readout span {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: var(--muted);
+}
+
+.cf-readout .cf-num {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+/* Run button */
+.run-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #c49535, var(--gold), #e6b85c);
+  background-size: 200% 200%;
+  color: var(--ink);
+  border: none;
+  border-radius: var(--r-sm);
+  font-family: var(--body);
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.run-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+  transform: translateX(-100%);
+  transition: transform 0.5s;
+}
+
+.run-btn:hover::before { transform: translateX(100%); }
+.run-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(212,168,83,0.35); }
+.run-btn:active { transform: translateY(0); }
+.run-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.run-btn .spinner {
+  display: none;
+  width: 16px; height: 16px;
+  border: 2px solid rgba(13,15,20,0.3);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.run-btn.loading .spinner { display: block; }
+.run-btn.loading .run-text { display: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Reset button */
+.reset-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font-family: var(--body);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.reset-btn:hover { border-color: var(--rose); color: var(--rose); }
+
+/* ── Results panel ── */
+.results-panel { display: flex; flex-direction: column; gap: 16px; }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  display: block;
+  filter: grayscale(1) opacity(0.4);
+}
+
+.empty-title {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.empty-sub {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* Hypothesis cards */
+.hyp-cards { display: flex; flex-direction: column; gap: 10px; }
+
+.hyp-card {
+  background: var(--ink-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: default;
+}
+
+.hyp-card:hover { transform: translateX(4px); }
+
+.hyp-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--card-color, var(--teal));
+}
+
+.hyp-card-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--card-color, var(--teal)), transparent);
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+.hyp-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.hyp-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-transform: capitalize;
+  color: var(--text);
+}
+
+.hyp-cf-badge {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid;
+}
+
+.hyp-bar-track {
+  height: 5px;
+  background: var(--ink-mid);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.hyp-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--card-color, var(--teal));
+  width: 0%;
+  transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 8px var(--card-color, var(--teal));
+}
+
+.hyp-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hyp-interpretation {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.hyp-pct {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+/* Audit trail */
+.audit-filter-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--ink);
+}
+
+.filter-pill {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.filter-pill:hover { border-color: var(--gold); color: var(--gold); }
+.filter-pill.active { background: var(--gold-glow); border-color: var(--gold); color: var(--gold); }
+
+.audit-scroll {
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.audit-scroll::-webkit-scrollbar { width: 4px; }
+.audit-scroll::-webkit-scrollbar-track { background: var(--ink-mid); }
+.audit-scroll::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; opacity: 0.5; }
+
+.audit-entry {
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid;
+  background: var(--ink-mid);
+  animation: slideIn 0.3s ease both;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.ae-stage {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.ae-desc {
+  font-size: 0.8rem;
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.ae-cf {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  margin-bottom: 4px;
+}
+
+.ae-note {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════
+   HOW IT WORKS PAGE
+═══════════════════════════════════════════ */
+.stages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.stage-card {
+  background: var(--ink-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.stage-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+
+.stage-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at top left, var(--stage-color, rgba(212,168,83,0.08)), transparent 60%);
+  pointer-events: none;
+}
+
+.stage-num {
+  font-family: var(--display);
+  font-size: 4rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--stage-color, var(--gold));
+  opacity: 0.15;
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  letter-spacing: -0.05em;
+}
+
+.stage-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--stage-color, var(--gold));
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 10px;
+}
+
+.stage-title {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+}
+
+.stage-desc {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.formula-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--stage-color, var(--gold));
+  background: rgba(212,168,83,0.08);
+  border: 1px solid rgba(212,168,83,0.2);
+  padding: 4px 10px;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+
+/* CF scale */
+.cf-scale {
+  background: var(--ink-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.cf-scale-title {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 20px;
+}
+
+.cf-scale-bar {
+  position: relative;
+  height: 10px;
+  background: linear-gradient(to right, var(--rose), #6b7280, var(--green));
+  border-radius: 5px;
+  margin-bottom: 8px;
+}
+
+.cf-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.cf-meanings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.cf-meaning-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+
+.cf-swatch {
+  width: 10px; height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.cf-meaning-label { color: var(--text-dim); }
+.cf-meaning-val { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); margin-left: auto; }
+
+/* ═══════════════════════════════════════════
+   ABOUT PAGE
+═══════════════════════════════════════════ */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; } }
+
+.about-card {
+  background: var(--ink-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 28px;
+}
+
+.about-card-title {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 14px;
+  letter-spacing: -0.02em;
+}
+
+.about-card p {
+  font-size: 0.84rem;
+  color: var(--text-dim);
+  line-height: 1.75;
+  margin-bottom: 12px;
+}
+
+.about-card p:last-child { margin-bottom: 0; }
+
+.rule-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+.rule-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  padding: 10px 14px;
+  background: var(--ink-mid);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.rule-id {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--gold);
+  background: var(--gold-glow);
+  border: 1px solid rgba(212,168,83,0.2);
+  padding: 2px 7px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* ═══════════════════════════════════════════
+   DISCLAIMER BANNER
+═══════════════════════════════════════════ */
+.disclaimer {
+  background: rgba(251,113,133,0.06);
+  border: 1px solid rgba(251,113,133,0.2);
+  border-radius: var(--r-sm);
+  padding: 14px 18px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  color: var(--rose);
+  line-height: 1.6;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+
+.footer-brand em { color: var(--gold); font-style: italic; }
+
+.footer-note {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+/* ═══════════════════════════════════════════
+   NOTIFICATION TOAST
+═══════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--ink-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 18px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+  pointer-events: none;
+  max-width: 320px;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* Pulse animation for emergency */
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251,113,133,0.4); }
+  50% { box-shadow: 0 0 0 10px rgba(251,113,133,0); }
+}
+
+.hyp-card.emergency { animation: pulse-red 2s infinite; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ NAV ══════════════════ -->
+<nav class="site-nav">
+  <div class="nav-brand">
+    <span class="nav-logo">Medi<em>Sys</em></span>
+    <span class="nav-tag">Expert System · MYCIN CF Model</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showSection('home')">Home</button>
+    <button class="nav-link" onclick="showSection('diagnose')">Diagnose</button>
+    <button class="nav-link" onclick="showSection('how')">How It Works</button>
+    <button class="nav-link" onclick="showSection('about')">About</button>
+  </div>
+</nav>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section id="home" class="active" style="display:block">
+<div class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">AI Expert System Prototype</div>
+    <h1 class="hero-title">
+      Medical<em> Inference</em><br>
+      <span class="line2">Under Uncertainty</span>
+    </h1>
+    <p class="hero-desc">
+      A rule-based expert system that reasons through symptoms to diagnose conditions — 
+      handling uncertain, incomplete, and conflicting evidence using Certainty Factors, 
+      the same technique that powered MYCIN in the 1970s.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="showSection('diagnose')">
+        ⚕ Start Diagnosis
+      </button>
+      <button class="btn-ghost" onclick="showSection('how')">
+        Learn How It Works →
+      </button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">9</span>
+        <span class="stat-label">Inference Rules</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">16</span>
+        <span class="stat-label">Symptoms</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">5</span>
+        <span class="stat-label">Inference Stages</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">CF</span>
+        <span class="stat-label">Uncertainty Model</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════ DIAGNOSE ══════════════════ -->
+<div id="diagnose" class="page-section">
+  <h2 class="section-title">Symptom Diagnosis</h2>
+  <p class="section-subtitle">// Select symptoms → set confidence → run inference engine</p>
+
+  <div class="diag-layout">
+
+    <!-- Left: Input -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-top-icon icon-gold">⚕</div>
+          <div>
+            <div class="card-top-title">Stage 1 — Fact Acquisition</div>
+            <div class="card-top-sub">Click symptoms · Drag sliders for certainty</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="symptom-grid" id="symptomGrid"></div>
+          <button class="run-btn" id="runBtn" onclick="runInference()" disabled>
+            <span class="run-text">▶ &nbsp;Run Inference Engine</span>
+            <div class="spinner"></div>
+          </button>
+          <button class="reset-btn" onclick="resetAll()">✕ Clear All Symptoms</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-top-icon icon-violet">ƒ</div>
+          <div>
+            <div class="card-top-title">CF Combination Formula</div>
+            <div class="card-top-sub">MYCIN certainty factor math</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="font-family:var(--mono);font-size:0.68rem;color:var(--teal);line-height:2;background:var(--ink-mid);border:1px solid var(--border);border-radius:8px;padding:14px 16px">
+            <span style="color:var(--muted)">// Both positive</span><br>
+            CF = CF₁ + CF₂ × (1 − CF₁)<br>
+            <span style="color:var(--muted)">// Both negative</span><br>
+            CF = CF₁ + CF₂ × (1 + CF₁)<br>
+            <span style="color:var(--muted)">// Mixed signs</span><br>
+            CF = (CF₁+CF₂) / (1−min|CF|)<br>
+            <span style="color:var(--muted)">// Rule firing</span><br>
+            CF_out = CF_premise × CF_rule
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Results -->
+    <div class="results-panel">
+
+      <!-- Hypotheses -->
+      <div class="card" id="hypCard">
+        <div class="card-top">
+          <div class="card-top-icon icon-green">✓</div>
+          <div>
+            <div class="card-top-title">Stage 5 — Hypothesis Ranking</div>
+            <div class="card-top-sub">Conclusions sorted by certainty factor</div>
+          </div>
+        </div>
+        <div class="card-body" id="hypBody">
+          <div class="empty-state">
+            <span class="empty-icon">🔬</span>
+            <p class="empty-title">No diagnosis yet</p>
+            <p class="empty-sub">Select symptoms on the left<br>and click Run Inference Engine</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit trail -->
+      <div class="card" id="auditCard">
+        <div class="card-top">
+          <div class="card-top-icon icon-teal">≡</div>
+          <div>
+            <div class="card-top-title">Inference Audit Trail</div>
+            <div class="card-top-sub">Every step of reasoning with CF values</div>
+          </div>
+        </div>
+        <div class="audit-filter-bar" id="auditFilters" style="display:none">
+          <button class="filter-pill active" onclick="filterAudit('all',this)">All</button>
+          <button class="filter-pill" onclick="filterAudit('1',this)">Stage 1</button>
+          <button class="filter-pill" onclick="filterAudit('2',this)">Stage 2</button>
+          <button class="filter-pill" onclick="filterAudit('3',this)">Stage 3</button>
+          <button class="filter-pill" onclick="filterAudit('4',this)">Stage 4</button>
+          <button class="filter-pill" onclick="filterAudit('5',this)">Stage 5</button>
+        </div>
+        <div class="audit-scroll" id="auditList">
+          <div class="empty-state" style="padding:24px">
+            <span class="empty-icon" style="font-size:1.8rem">📋</span>
+            <p class="empty-sub">Audit trail will appear here</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="disclaimer" style="margin-top:20px">
+    <span>⚠</span>
+    <span>This system is a <strong>prototype for educational purposes only</strong>. It is NOT a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare professional.</span>
+  </div>
+</div>
+
+<!-- ══════════════════ HOW IT WORKS ══════════════════ -->
+<div id="how" class="page-section">
+  <h2 class="section-title">How It Works</h2>
+  <p class="section-subtitle">// Five stages of inference with uncertainty at every step</p>
+
+  <div class="stages-grid">
+
+    <div class="stage-card" style="--stage-color:#d4a853">
+      <span class="stage-num">1</span>
+      <div class="stage-label">Stage 1</div>
+      <div class="stage-title">Fact Acquisition</div>
+      <div class="stage-desc">User provides symptoms with explicit confidence levels. Each fact enters working memory with a Certainty Factor from 0.1 (barely noticeable) to 1.0 (absolutely certain). Duplicate facts are combined using the MYCIN formula.</div>
+      <div class="formula-tag">CF ∈ [−1.0, +1.0]</div>
+    </div>
+
+    <div class="stage-card" style="--stage-color:#3b82f6">
+      <span class="stage-num">2</span>
+      <div class="stage-label">Stage 2</div>
+      <div class="stage-title">Rule Matching</div>
+      <div class="stage-desc">Each rule's premise is evaluated as a weighted average of condition CFs. Rules below a firing threshold of 0.20 are skipped. Missing facts contribute CF=0 (unknown), not penalising incomplete input.</div>
+      <div class="formula-tag">CF_premise = Σ (wᵢ/Σw) × CFᵢ</div>
+    </div>
+
+    <div class="stage-card" style="--stage-color:#8b5cf6">
+      <span class="stage-num">3</span>
+      <div class="stage-label">Stage 3</div>
+      <div class="stage-title">CF Combination</div>
+      <div class="stage-desc">When a rule fires, its conclusion CF is computed by multiplying premise CF and rule CF. If another rule already derived the same hypothesis, both CFs are combined using the MYCIN combination formula — independent evidence compounds.</div>
+      <div class="formula-tag">CF_out = CF_premise × CF_rule</div>
+    </div>
+
+    <div class="stage-card" style="--stage-color:#f59e0b">
+      <span class="stage-num">4</span>
+      <div class="stage-label">Stage 4</div>
+      <div class="stage-title">Forward Chaining</div>
+      <div class="stage-desc">The engine iterates rule evaluation until fixpoint — no new facts are derived. This enables multi-level reasoning: symptoms → syndromes → severity levels. CF degrades at each chain level, encoding that indirect reasoning adds uncertainty.</div>
+      <div class="formula-tag">Repeat until fixpoint</div>
+    </div>
+
+    <div class="stage-card" style="--stage-color:#2dd4bf">
+      <span class="stage-num">5</span>
+      <div class="stage-label">Stage 5</div>
+      <div class="stage-title">Hypothesis Ranking</div>
+      <div class="stage-desc">Only hypotheses with |CF| ≥ 0.15 are reported. Results are sorted by |CF| descending. The system provides an interpretation label for each conclusion: from "Definitely" (CF ≥ 0.8) down to "Weakly suggests" (CF < 0.2).</div>
+      <div class="formula-tag">Filter |CF| ≥ 0.15, sort desc</div>
+    </div>
+
+  </div>
+
+  <div class="cf-scale">
+    <div class="cf-scale-title">Certainty Factor Scale</div>
+    <div class="cf-scale-bar"></div>
+    <div class="cf-scale-labels">
+      <span>−1.0 Definitely FALSE</span>
+      <span>0.0 Unknown</span>
+      <span>+1.0 Definitely TRUE</span>
+    </div>
+    <div class="cf-meanings">
+      <div class="cf-meaning-item"><div class="cf-swatch" style="background:#34d399"></div><span class="cf-meaning-label">Definitely</span><span class="cf-meaning-val">≥ 0.80</span></div>
+      <div class="cf-meaning-item"><div class="cf-swatch" style="background:#6ee7b7"></div><span class="cf-meaning-label">Very likely</span><span class="cf-meaning-val">≥ 0.60</span></div>
+      <div class="cf-meaning-item"><div class="cf-swatch" style="background:#d4a853"></div><span class="cf-meaning-label">Probably</span><span class="cf-meaning-val">≥ 0.40</span></div>
+      <div class="cf-meaning-item"><div class="cf-swatch" style="background:#f59e0b"></div><span class="cf-meaning-label">Possibly</span><span class="cf-meaning-val">≥ 0.20</span></div>
+      <div class="cf-meaning-item"><div class="cf-swatch" style="background:#6b7280"></div><span class="cf-meaning-label">Uncertain</span><span class="cf-meaning-val">< 0.20</span></div>
+      <div class="cf-meaning-item"><div class="cf-swatch" style="background:#fb7185"></div><span class="cf-meaning-label">Evidence against</span><span class="cf-meaning-val">< 0.00</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ABOUT ══════════════════ -->
+<div id="about" class="page-section">
+  <h2 class="section-title">About This System</h2>
+  <p class="section-subtitle">// Knowledge base · domain · references</p>
+
+  <div class="about-grid">
+    <div class="about-card">
+      <div class="about-card-title">What is an Expert System?</div>
+      <p>An expert system is an AI program that emulates the decision-making ability of a human expert. It uses a <strong style="color:var(--cream)">knowledge base</strong> of rules and a <strong style="color:var(--cream)">inference engine</strong> that applies those rules to facts in working memory.</p>
+      <p>Unlike machine learning, all knowledge is explicitly encoded by a domain expert — there is no training data. This makes the system fully explainable and auditable.</p>
+    </div>
+
+    <div class="about-card">
+      <div class="about-card-title">Why Certainty Factors?</div>
+      <p>Medical diagnosis is inherently uncertain. Symptoms can be vague, partially present, or contradictory. Certainty Factors (CF) were invented for the MYCIN system at Stanford in the 1970s to handle exactly this kind of uncertainty.</p>
+      <p>Unlike probabilities, CFs don't require prior probabilities or conditional independence assumptions — making them practical for rule-based systems.</p>
+    </div>
+
+    <div class="about-card" style="grid-column: 1 / -1">
+      <div class="about-card-title">Knowledge Base — Inference Rules</div>
+      <ul class="rule-list">
+        <li class="rule-item"><span class="rule-id">R01</span>fever + cough + sore_throat → upper_respiratory_infection (CF: 0.80)</li>
+        <li class="rule-item"><span class="rule-id">R02</span>fever + headache + stiff_neck + light_sensitivity → meningitis_risk (CF: 0.90)</li>
+        <li class="rule-item"><span class="rule-id">R03</span>chest_pain + shortness_of_breath + sweating → cardiac_event_risk (CF: 0.85)</li>
+        <li class="rule-item"><span class="rule-id">R04</span>cough + shortness_of_breath + wheezing → asthma_exacerbation (CF: 0.75)</li>
+        <li class="rule-item"><span class="rule-id">R05</span>fever + body_aches + fatigue + cough → influenza (CF: 0.78)</li>
+        <li class="rule-item"><span class="rule-id">R06</span>nausea + vomiting + diarrhea + abdominal_pain → gastroenteritis (CF: 0.82)</li>
+        <li class="rule-item"><span class="rule-id">R07</span>upper_respiratory_infection + fever → needs_medical_review (CF: 0.65)</li>
+        <li class="rule-item"><span class="rule-id">R08</span>meningitis_risk → emergency_referral (CF: 0.95)</li>
+        <li class="rule-item"><span class="rule-id">R09</span>cardiac_event_risk → emergency_referral (CF: 0.98)</li>
+      </ul>
+    </div>
+
+    <div class="about-card" style="grid-column: 1 / -1">
+      <div class="about-card-title">References</div>
+      <p>1. Shortliffe, E.H. (1976). <em>Computer-Based Medical Consultations: MYCIN</em>. Elsevier.</p>
+      <p>2. Buchanan, B.G., & Shortliffe, E.H. (1984). <em>Rule-Based Expert Systems</em>. Addison-Wesley.</p>
+      <p>3. Russell, S., & Norvig, P. (2020). <em>Artificial Intelligence: A Modern Approach</em> (4th ed.). Chapter 13: Uncertainty.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer>
+  <span class="footer-brand">Medi<em>Sys</em></span>
+  <span class="footer-note">Expert System Prototype · MYCIN Certainty Factor Model · Educational Use Only</span>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════ JAVASCRIPT ══════════════════ -->
+<script>
+// ─────────────────────────────────────────
+//  Knowledge Base
+// ─────────────────────────────────────────
+const SYMPTOMS = [
+  "fever","cough","sore_throat","headache","stiff_neck",
+  "light_sensitivity","chest_pain","shortness_of_breath","sweating",
+  "wheezing","body_aches","fatigue","nausea","vomiting",
+  "diarrhea","abdominal_pain"
+];
+
+const RULES = [
+  { id:"R01", conds:[{f:"fever",w:2},{f:"cough",w:1.5},{f:"sore_throat",w:1}], hyp:"upper_respiratory_infection", cf:0.80, exp:"Classic URI triad: fever + cough + sore throat" },
+  { id:"R02", conds:[{f:"fever",w:2},{f:"headache",w:1.5},{f:"stiff_neck",w:2},{f:"light_sensitivity",w:1.5}], hyp:"meningitis_risk", cf:0.90, exp:"Meningitis red flag: stiff neck + fever + photophobia" },
+  { id:"R03", conds:[{f:"chest_pain",w:3},{f:"shortness_of_breath",w:2},{f:"sweating",w:1.5}], hyp:"cardiac_event_risk", cf:0.85, exp:"Cardiac emergency: chest pain + dyspnea + diaphoresis" },
+  { id:"R04", conds:[{f:"cough",w:2},{f:"shortness_of_breath",w:2},{f:"wheezing",w:2}], hyp:"asthma_exacerbation", cf:0.75, exp:"Asthma pattern: cough + wheeze + shortness of breath" },
+  { id:"R05", conds:[{f:"fever",w:1.5},{f:"body_aches",w:2},{f:"fatigue",w:1.5},{f:"cough",w:1}], hyp:"influenza", cf:0.78, exp:"Flu: systemic symptoms + fever + body aches" },
+  { id:"R06", conds:[{f:"nausea",w:1.5},{f:"vomiting",w:2},{f:"diarrhea",w:2},{f:"abdominal_pain",w:1.5}], hyp:"gastroenteritis", cf:0.82, exp:"GI cluster points to gastroenteritis" },
+  { id:"R07", conds:[{f:"upper_respiratory_infection",w:1},{f:"fever",w:1.5}], hyp:"needs_medical_review", cf:0.65, exp:"URI with fever warrants professional review" },
+  { id:"R08", conds:[{f:"meningitis_risk",w:3}], hyp:"emergency_referral", cf:0.95, exp:"Meningitis risk → always emergency care" },
+  { id:"R09", conds:[{f:"cardiac_event_risk",w:3}], hyp:"emergency_referral", cf:0.98, exp:"Cardiac risk → always emergency care" },
+];
+
+const FIRE_THRESH = 0.20;
+const REPORT_THRESH = 0.15;
+
+// ─────────────────────────────────────────
+//  CF Math
+// ─────────────────────────────────────────
+function cfCombine(a, b) {
+  let r;
+  if (a >= 0 && b >= 0) r = a + b * (1 - a);
+  else if (a < 0 && b < 0) r = a + b * (1 + a);
+  else { const d = 1 - Math.min(Math.abs(a), Math.abs(b)); r = d ? (a + b) / d : 0; }
+  return Math.max(-1, Math.min(1, r));
+}
+
+function premiseCF(conds, wm) {
+  const tw = conds.reduce((s, c) => s + c.w, 0);
+  return Math.max(-1, Math.min(1,
+    conds.reduce((s, c) => {
+      const f = wm[c.f];
+      const contrib = f == null ? 0 : (f.v ? f.cf : -f.cf);
+      return s + contrib * (c.w / tw);
+    }, 0)
+  ));
+}
+
+// ─────────────────────────────────────────
+//  Inference Engine
+// ─────────────────────────────────────────
+let auditLog = [];
+
+function runEngine(inputFacts) {
+  auditLog = [];
+  const wm = {};
+  const hypCFs = {};
+
+  // Stage 1
+  for (const { name, cf } of inputFacts) {
+    wm[name] = { v: true, cf };
+    auditLog.push({ stage:"1", label:"1-FactAcquisition",
+      desc: `Fact '${name}' added — CF = ${cf.toFixed(2)}`,
+      cfAfter: cf,
+      note: `User certainty CF=${cf.toFixed(2)}. Range 0→1: uncertain to fully confident.` });
+  }
+
+  // Stages 2–4
+  let iter = 0;
+  while (true) {
+    iter++;
+    let changed = false;
+    for (const rule of RULES) {
+      const pCF = premiseCF(rule.conds, wm);
+      if (Math.abs(pCF) < FIRE_THRESH) {
+        auditLog.push({ stage:"2", label:"2-RuleMatching",
+          desc: `Rule ${rule.id} skipped — premise CF below threshold`,
+          ruleId: rule.id, cfBefore: pCF,
+          note: `|CF|=${Math.abs(pCF).toFixed(2)} < threshold ${FIRE_THRESH}. Insufficient evidence.` });
+        continue;
+      }
+      const cCF = Math.max(-1, Math.min(1, pCF * rule.cf));
+      auditLog.push({ stage:"2", label:"2-RuleMatching",
+        desc: `Rule ${rule.id} FIRED → hypothesis '${rule.hyp}'`,
+        ruleId: rule.id, cfBefore: pCF, cfAfter: cCF,
+        note: `${pCF.toFixed(2)} × ${rule.cf.toFixed(2)} = ${cCF.toFixed(2)}. ${rule.exp}` });
+
+      const prev = hypCFs[rule.hyp] ?? 0;
+      let finalCF = cCF;
+      if (prev !== 0) {
+        finalCF = cfCombine(prev, cCF);
+        auditLog.push({ stage:"3", label:"3-CFCombination",
+          desc: `Combined evidence for '${rule.hyp}'`,
+          ruleId: rule.id, cfBefore: prev, cfAfter: finalCF,
+          note: `${prev.toFixed(2)} ⊕ ${cCF.toFixed(2)} = ${finalCF.toFixed(2)}. Multiple rules support same hypothesis.` });
+      }
+
+      hypCFs[rule.hyp] = finalCF;
+      const old = wm[rule.hyp];
+      if (!old || Math.abs(finalCF) > Math.abs(old.cf)) {
+        wm[rule.hyp] = { v: finalCF > 0, cf: Math.abs(finalCF) };
+        changed = true;
+      }
+    }
+    if (!changed) {
+      auditLog.push({ stage:"4", label:"4-ForwardChaining",
+        desc: `Fixpoint reached after ${iter} iteration(s). Inference complete.`,
+        note: "No new conclusions derivable. All applicable rules exhausted." });
+      break;
+    }
+  }
+
+  // Stage 5
+  const results = Object.entries(hypCFs)
+    .filter(([,v]) => Math.abs(v) >= REPORT_THRESH)
+    .sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]));
+
+  auditLog.push({ stage:"5", label:"5-HypothesisRanking",
+    desc: `${results.length} hypothesis(es) above reporting threshold`,
+    note: `Threshold |CF| ≥ ${REPORT_THRESH}. Sorted by confidence descending.` });
+
+  return results;
+}
+
+// ─────────────────────────────────────────
+//  UI Helpers
+// ─────────────────────────────────────────
+const HYP_COLORS = {
+  emergency_referral: { color:"#fb7185", label:"EMERGENCY" },
+  meningitis_risk:    { color:"#f97316", label:"HIGH RISK" },
+  cardiac_event_risk: { color:"#f97316", label:"HIGH RISK" },
+  influenza:          { color:"#60a5fa", label:"MODERATE" },
+  asthma_exacerbation:{ color:"#a78bfa", label:"MODERATE" },
+  upper_respiratory_infection:{ color:"#2dd4bf", label:"LOW-MED" },
+  gastroenteritis:    { color:"#34d399", label:"LOW-MED" },
+  needs_medical_review:{ color:"#fbbf24", label:"ADVISORY" },
+};
+
+function cfInterpret(cf) {
+  const v = Math.abs(cf);
+  if (v >= 0.8) return "Definitely";
+  if (v >= 0.6) return "Very likely";
+  if (v >= 0.4) return "Probably";
+  if (v >= 0.2) return "Possibly";
+  return "Weakly suggests";
+}
+
+const STAGE_COLORS = { "1":"#d4a853","2":"#3b82f6","3":"#8b5cf6","4":"#f59e0b","5":"#2dd4bf" };
+
+// ─────────────────────────────────────────
+//  Render Results
+// ─────────────────────────────────────────
+function renderResults(results) {
+  const body = document.getElementById("hypBody");
+  if (!results.length) {
+    body.innerHTML = `<div class="empty-state"><span class="empty-icon">🤔</span><p class="empty-title">No conclusion reached</p><p class="empty-sub">Add more symptoms or increase confidence levels.</p></div>`;
+    return;
+  }
+
+  body.innerHTML = `<div class="hyp-cards">${results.map(([hyp, cf]) => {
+    const pct = Math.round(Math.abs(cf) * 100);
+    const meta = HYP_COLORS[hyp] || { color:"#2dd4bf", label:"FINDING" };
+    const displayName = hyp.replace(/_/g," ");
+    const isEmergency = hyp === "emergency_referral";
+    return `
+    <div class="hyp-card ${isEmergency ? 'emergency' : ''}" style="--card-color:${meta.color}">
+      <div class="hyp-card-shine"></div>
+      <div class="hyp-top-row">
+        <span class="hyp-name">${displayName}</span>
+        <span class="hyp-cf-badge" style="color:${meta.color};border-color:${meta.color}30;background:${meta.color}12">
+          ${meta.label} · CF ${cf >= 0 ? "+" : ""}${cf.toFixed(3)}
+        </span>
+      </div>
+      <div class="hyp-bar-track">
+        <div class="hyp-bar-fill" id="fill-${hyp}"></div>
+      </div>
+      <div class="hyp-meta">
+        <span class="hyp-interpretation">${cfInterpret(cf)}</span>
+        <span class="hyp-pct" style="color:${meta.color}">${pct}%</span>
+      </div>
+    </div>`;
+  }).join("")}</div>`;
+
+  // Animate bars
+  requestAnimationFrame(() => {
+    results.forEach(([hyp, cf]) => {
+      const el = document.getElementById(`fill-${hyp}`);
+      if (el) setTimeout(() => { el.style.width = Math.round(Math.abs(cf)*100) + "%"; }, 80);
+    });
+  });
+
+  // Check for emergency
+  if (results.some(([h]) => h === "emergency_referral")) {
+    showToast("🚨 EMERGENCY REFERRAL flagged — seek immediate medical care", "#fb7185");
+  }
+}
+
+// ─────────────────────────────────────────
+//  Render Audit Trail
+// ─────────────────────────────────────────
+function renderAudit(steps) {
+  document.getElementById("auditFilters").style.display = "flex";
+  const list = document.getElementById("auditList");
+  list.innerHTML = steps.map((s, i) => `
+    <div class="audit-entry" data-stage="${s.stage}"
+         style="border-left-color:${STAGE_COLORS[s.stage]};animation-delay:${i*0.03}s">
+      <div class="ae-stage" style="color:${STAGE_COLORS[s.stage]}">${s.label}${s.ruleId ? ` · ${s.ruleId}` : ""}</div>
+      <div class="ae-desc">${s.desc}</div>
+      ${(s.cfBefore !== undefined || s.cfAfter !== undefined) ? `
+        <div class="ae-cf" style="color:${STAGE_COLORS[s.stage]}">
+          ${s.cfBefore !== undefined ? `CF: ${Number(s.cfBefore).toFixed(3)}` : ""}
+          ${s.cfBefore !== undefined && s.cfAfter !== undefined ? " → " : ""}
+          ${s.cfAfter !== undefined ? Number(s.cfAfter).toFixed(3) : ""}
+        </div>` : ""}
+      ${s.note ? `<div class="ae-note">⚙ ${s.note}</div>` : ""}
+    </div>`).join("");
+}
+
+function filterAudit(stage, btn) {
+  document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".audit-entry").forEach(e => {
+    e.style.display = (stage === "all" || e.dataset.stage === stage) ? "" : "none";
+  });
+}
+
+// ─────────────────────────────────────────
+//  Main Run
+// ─────────────────────────────────────────
+function runInference() {
+  const selected = getSelected();
+  if (!selected.length) return;
+
+  const btn = document.getElementById("runBtn");
+  btn.classList.add("loading");
+  btn.disabled = true;
+
+  setTimeout(() => {
+    const results = runEngine(selected);
+    renderResults(results);
+    renderAudit(auditLog);
+    btn.classList.remove("loading");
+    btn.disabled = false;
+    showToast(`✓ Inference complete — ${results.length} hypothesis(es) found`, "#34d399");
+  }, 600);
+}
+
+function resetAll() {
+  document.querySelectorAll(".sym-chip").forEach(c => c.classList.remove("active"));
+  document.getElementById("runBtn").disabled = true;
+  document.getElementById("hypBody").innerHTML = `<div class="empty-state"><span class="empty-icon">🔬</span><p class="empty-title">No diagnosis yet</p><p class="empty-sub">Select symptoms and click Run Inference Engine</p></div>`;
+  document.getElementById("auditList").innerHTML = `<div class="empty-state" style="padding:24px"><span class="empty-icon" style="font-size:1.8rem">📋</span><p class="empty-sub">Audit trail will appear here</p></div>`;
+  document.getElementById("auditFilters").style.display = "none";
+}
+
+// ─────────────────────────────────────────
+//  Symptom Chip Builder
+// ─────────────────────────────────────────
+function buildSymptoms() {
+  const grid = document.getElementById("symptomGrid");
+  grid.innerHTML = SYMPTOMS.map(s => `
+    <div class="sym-chip" id="chip-${s}" onclick="toggleSym('${s}')">
+      <div class="sym-name">${s.replace(/_/g," ")}</div>
+      <div class="sym-slider-wrap">
+        <input type="range" class="cf-range" id="range-${s}"
+          min="0.1" max="1.0" step="0.05" value="0.7"
+          style="--val:70%"
+          oninput="updateRange('${s}',this)"
+          onclick="event.stopPropagation()">
+        <div class="cf-readout">
+          <span>uncertain</span>
+          <span class="cf-num" id="num-${s}">0.70</span>
+          <span>certain</span>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+function toggleSym(name) {
+  document.getElementById(`chip-${name}`).classList.toggle("active");
+  document.getElementById("runBtn").disabled = getSelected().length === 0;
+}
+
+function updateRange(name, el) {
+  const v = parseFloat(el.value);
+  document.getElementById(`num-${name}`).textContent = v.toFixed(2);
+  el.style.setProperty("--val", (v * 100) + "%");
+}
+
+function getSelected() {
+  return SYMPTOMS
+    .filter(s => document.getElementById(`chip-${s}`)?.classList.contains("active"))
+    .map(s => ({ name: s, cf: parseFloat(document.getElementById(`range-${s}`)?.value || 0.7) }));
+}
+
+// ─────────────────────────────────────────
+//  Navigation
+// ─────────────────────────────────────────
+function showSection(id) {
+  // Hide home hero
+  document.getElementById("home").style.display = "none";
+
+  // Hide all page sections
+  document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
+
+  // Show target
+  if (id === "home") {
+    document.getElementById("home").style.display = "block";
+  } else {
+    const el = document.getElementById(id);
+    if (el) { el.classList.add("active"); }
+  }
+
+  // Update nav
+  document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+  document.querySelectorAll(".nav-link").forEach(l => {
+    if (l.textContent.toLowerCase().includes(id) || 
+        (id === "diagnose" && l.textContent.toLowerCase().includes("diagnose")) ||
+        (id === "how" && l.textContent.toLowerCase().includes("how")) ||
+        (id === "about" && l.textContent.toLowerCase().includes("about")) ||
+        (id === "home" && l.textContent.toLowerCase().includes("home"))) {
+      l.classList.add("active");
+    }
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ─────────────────────────────────────────
+//  Toast
+// ─────────────────────────────────────────
+function showToast(msg, color = "#d4a853") {
+  const t = document.getElementById("toast");
+  t.innerHTML = `<span style="color:${color};font-size:1rem">●</span> ${msg}`;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3500);
+}
+
+// ─────────────────────────────────────────
+//  Init
+// ─────────────────────────────────────────
+buildSymptoms();
+</script>
+
+</body>
+</html>
